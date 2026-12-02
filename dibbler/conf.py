@@ -188,7 +188,11 @@ def config_db_string(cfg: dict[str, Any]) -> URL:
             username=username,
             password=password,
             database=dbname,
-            query={"host": host, "application_name": "dibbler"},
+            query={
+              "host": host,
+              "application_name": "dibbler",
+              "connect_timeout": "5",
+            },
         )
     return URL.create(
         "postgresql+psycopg2",
@@ -197,5 +201,8 @@ def config_db_string(cfg: dict[str, Any]) -> URL:
         host=host,
         port=port,
         database=dbname,
-        query={"application_name": "dibbler"},
+        query={
+          "application_name": "dibbler",
+          "connect_timeout": "5",
+        },
     )
