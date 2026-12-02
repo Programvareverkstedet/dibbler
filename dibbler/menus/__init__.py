@@ -11,6 +11,7 @@ __all__ = [
     "EditProductMenu",
     "EditUserMenu",
     "FAQMenu",
+    "JournalMenu",
     "MainMenu",
     "Menu",
     "MergeProductsMenu",
@@ -42,6 +43,7 @@ from .editing import (
 )
 from .faq import FAQMenu
 from .helpermenus import Menu
+from .journal import JournalMenu
 from .mainmenu import MainMenu
 from .miscmenus import (
     AdjustCreditMenu,

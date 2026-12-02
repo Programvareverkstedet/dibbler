@@ -33,6 +33,7 @@ from ..menus import (
     EditProductMenu,
     EditUserMenu,
     FAQMenu,
+    JournalMenu,
     MainMenu,
     Menu,
     MergeProductsMenu,
@@ -140,6 +141,7 @@ def main(sql_session: Session) -> None:
             ),
             ProductSearchMenu(sql_session),
             TransactionLogMenu(sql_session),
+            JournalMenu(sql_session),
             Menu(
                 "Statistics",
                 sql_session,

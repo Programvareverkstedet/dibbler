@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
 
 
-def pager(string: str) -> None:
+def pager(string: str, start_at_end: bool = False) -> None:
     """
     Run the configured pager with string as input; wait until it finishes.
     """
@@ -22,6 +22,8 @@ def pager(string: str) -> None:
     try:
         env = dict(os.environ)
         env["LESSSECURE"] = "1"
+        if start_at_end:
+            env["LESS"] = env.get("LESS", "") + " +G"
         proc = subprocess.Popen(  # noqa: S603
             shlex.split(config["general"]["pager"]),
             env=env,
