@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, Literal, Self, TypeVar
 
 from sqlalchemy.exc import SQLAlchemyError
 
+from dibbler.lib.db_watchdog import interruptible_by_db_outage
 from dibbler.lib.helpers import (
     argmax,
     guess_data_type,
@@ -163,18 +164,19 @@ class Menu:
             prompt += " "
         while True:
             try:
-                if timeout:
-                    # assuming line buffering
-                    sys.stdout.write(prompt)
-                    sys.stdout.flush()
-                    rlist, _, _ = select([sys.stdin], [], [], timeout)
-                    if not rlist:
-                        # timeout occurred, simulate empty line
-                        result = ""
+                with interruptible_by_db_outage():
+                    if timeout:
+                        # assuming line buffering
+                        sys.stdout.write(prompt)
+                        sys.stdout.flush()
+                        rlist, _, _ = select([sys.stdin], [], [], timeout)
+                        if not rlist:
+                            # timeout occurred, simulate empty line
+                            result = ""
+                        else:
+                            result = input(prompt).strip()
                     else:
                         result = input(prompt).strip()
-                else:
-                    result = input(prompt).strip()
             except EOFError:
                 print("quit")
                 self.exit_menu()

@@ -5,6 +5,7 @@ import io
 import random
 import sys
 import traceback
+from datetime import datetime
 from pathlib import Path
 from signal import (
     SIG_IGN,
@@ -19,6 +20,7 @@ from time import ctime, time_ns
 from sqlalchemy.orm import Session
 
 from ..conf import config
+from ..lib.db_watchdog import DatabaseOffline, db_online, start_db_watchdog
 from ..lib.syslog import get_syslog_logger
 from ..menus import (
     AddProductMenu,
@@ -101,6 +103,19 @@ def write_crashdump(exception: BaseException) -> Path:
     return crashdump_path
 
 
+def show_db_offline_screen() -> None:
+    print("\033[2J\033[H", end="")
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    print(f"[{timestamp}] DATABASE OFFLINE: call drift, leave a formal complaint!")
+    while not db_online.is_set():
+        try:
+            db_online.wait()
+        except KeyboardInterrupt:
+            pass
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    print(f"[{timestamp}] Database is back online!")
+
+
 def main(sql_session: Session) -> None:
     logger.info(
         "Starting dibbler loop"
@@ -115,6 +130,8 @@ def main(sql_session: Session) -> None:
 
     if not config["general"]["stop_allowed"]:
         set_signal_handler(SIGTSTP, SIG_IGN)
+
+    start_db_watchdog(sql_session.get_bind())
 
     main_menu = MainMenu(
         sql_session,
@@ -172,6 +189,8 @@ def main(sql_session: Session) -> None:
         except KeyboardInterrupt:
             print("")
             print("Interrupted.")
+        except DatabaseOffline:
+            show_db_offline_screen()
         except Exception as e:
             print("Something went wrong.")
             print(f"{type(e)}: {e}")
