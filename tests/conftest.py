@@ -7,10 +7,10 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import allure
-import psycopg2
+import psycopg
 import pytest
 import sqlparse
-from psycopg2 import sql as pg_sql
+from psycopg import sql as pg_sql
 from sqlalchemy import URL, Engine, create_engine, event
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
@@ -128,20 +128,20 @@ def _postgres_engine(pg_options: PgOptions) -> Iterator[Engine]:
 
     db_name = f"dibbler_test_{uuid.uuid4().hex}"
 
-    admin_conn = psycopg2.connect(
+    admin_conn = psycopg.connect(
         host=pg_options.host,
         port=pg_options.port,
         user=pg_options.username,
         password=pg_options.password,
         dbname=pg_options.admin_database,
+        autocommit=True,
     )
-    admin_conn.autocommit = True
     try:
         with admin_conn.cursor() as cursor:
             cursor.execute(pg_sql.SQL("CREATE DATABASE {}").format(pg_sql.Identifier(db_name)))
 
         url = URL.create(
-            "postgresql+psycopg2",
+            "postgresql+psycopg",
             username=pg_options.username,
             password=pg_options.password,
             host=pg_options.host,

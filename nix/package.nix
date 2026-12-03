@@ -32,7 +32,7 @@ python3Packages.buildPythonApplication {
   propagatedBuildInputs = [ less ] ++ (with python3Packages; [
     # brother-ql
     # matplotlib
-    psycopg2-binary
+    psycopg
     # python-barcode
     sqlalchemy
   ]);

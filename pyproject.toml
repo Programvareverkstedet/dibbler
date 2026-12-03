@@ -21,7 +21,7 @@ dependencies = [
     "SQLAlchemy >= 2.0, <2.1",
     # "brother-ql",
     # "matplotlib",
-    "psycopg2-binary >= 2.8, <2.10",
+    "psycopg >= 3.1, < 4",
     # "python-barcode",
 ]
 scripts.dibbler = "dibbler.main:main"
@@ -29,6 +29,7 @@ scripts.dibbler = "dibbler.main:main"
 [dependency-groups]
 test = [
   "allure-pytest>=2.16.2",
+  "psycopg[binary]",
   "genbadge[coverage]>=1.1.2",
   "pytest",
   "pytest-cov",

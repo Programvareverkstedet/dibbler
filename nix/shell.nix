@@ -12,7 +12,7 @@ mkShell {
     (python.withPackages (ps: with ps; [
       # brother-ql
       # matplotlib
-      psycopg2
+      psycopg
       # python-barcode
       sqlalchemy
     ]))
