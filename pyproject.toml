@@ -43,6 +43,12 @@ include = ["dibbler*"]
 [tool.setuptools_scm]
 version_file = "dibbler/_version.py"
 
+[tool.uv]
+cache-keys = [
+  { file = "pyproject.toml" },
+  { git = { commit = true, tags = true } },
+]
+
 [tool.black]
 line-length = 100
 
